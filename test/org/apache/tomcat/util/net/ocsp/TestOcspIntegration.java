@@ -75,6 +75,8 @@ import org.apache.tomcat.util.net.Constants;
 import org.apache.tomcat.util.net.SSLHostConfig;
 import org.apache.tomcat.util.net.SSLHostConfigCertificate;
 import org.apache.tomcat.util.net.TesterSupport;
+import org.apache.tomcat.util.net.openssl.OpenSSLConf;
+import org.apache.tomcat.util.net.openssl.OpenSSLConfCmd;
 import org.apache.tomcat.util.net.openssl.OpenSSLStatus;
 
 import com.sun.net.httpserver.Headers;
@@ -272,6 +274,14 @@ public class TestOcspIntegration extends TomcatBaseTest {
             sslHostConfig.setCertificateVerification("optionalNoCA");
         }
         sslHostConfig.setCaCertificateFile(certificateChainFile.getAbsolutePath());
+        // Need to use OpenSSLConf settings
+        OpenSSLConf conf = new OpenSSLConf();
+        sslHostConfig.setOpenSslConf(conf);
+        // Verification
+        OpenSSLConfCmd ocspVerifyFlags = new OpenSSLConfCmd();
+        ocspVerifyFlags.setName("OCSP_VERIFY_FLAGS");
+        ocspVerifyFlags.setValue("16");
+        conf.addCmd(ocspVerifyFlags);
         connector.addSslHostConfig(sslHostConfig);
     }
 
